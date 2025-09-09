@@ -1,6 +1,10 @@
 import { useState, useEffect } from "react"
 import { toast } from 'react-toastify'
 import { FaUserPlus } from 'react-icons/fa'
+import { useSelector, useDispatch } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
+import { register, reset } from '../features/auth/authSlice'
+import Spinner from "../components/Spinner"
 const RegisterPage = () => {
   const [formData, setFormData] = useState({
     name: "",
@@ -8,6 +12,24 @@ const RegisterPage = () => {
     password: "",
     confirmPassword: ""
   })
+
+
+  const navigate = useNavigate()
+  const dispatch = useDispatch()
+  const { user, isLoading, isError, isSuccess, message } = useSelector(
+    (state) => state.auth
+  )
+  useEffect(() => {
+    if (isError) {
+      toast.error(message)
+    }
+
+    if (isSuccess || user) {
+      navigate('/')
+    }
+
+    dispatch(reset())
+  }, [user, isError, isSuccess, message, navigate, dispatch])
 
 
   const OnChange = (e) => {
@@ -20,8 +42,19 @@ const RegisterPage = () => {
     if (password !== confirmPassword) {
       toast.error("Passwords do not match")
     } else {
+      const userData = {
+        name,
+        email,
+        password,
+      }
+
+      dispatch(register(userData))
       toast.success("Form submitted successfully")
     }
+  }
+
+  if (isLoading) {
+    return <Spinner />
   }
 
   return (
@@ -38,7 +71,7 @@ const RegisterPage = () => {
             id="name"
             name="name"
             placeholder="Adınız"
-            value={formData.name}
+            value={name}
             onChange={OnChange}
             autoComplete="off"
           />
@@ -48,7 +81,7 @@ const RegisterPage = () => {
             id="email"
             name="email"
             placeholder="Email"
-            value={formData.email}
+            value={email}
             onChange={OnChange}
             autoComplete="off"
           />
@@ -58,7 +91,7 @@ const RegisterPage = () => {
             id="password"
             name="password"
             placeholder="Şifre"
-            value={formData.password}
+            value={password}
             onChange={OnChange}
             autoComplete="off"
           />
@@ -68,7 +101,7 @@ const RegisterPage = () => {
             id="confirmPassword"
             name="confirmPassword"
             placeholder="Şifreyi Onayla"
-            value={formData.confirmPassword}
+            value={confirmPassword}
             onChange={OnChange}
             autoComplete="off"
           />

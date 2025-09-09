@@ -63,7 +63,7 @@ const deleteGoal = asyncHandler(async (req, res) => {
   }
 
   const deletedGoal = await Goal.findByIdAndDelete(req.params.id);
-  res.json({ message: 'Goal deleted successfully' });
+  res.json({ id: req.params.id });
 });
 
 export { getGoals, createGoal, updateGoal, deleteGoal };

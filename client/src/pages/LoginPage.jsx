@@ -1,6 +1,10 @@
-import { useState } from "react"
+import { useState, useEffect } from 'react'
 import { toast } from 'react-toastify'
 import { FaSignInAlt } from 'react-icons/fa'
+import { useSelector, useDispatch } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
+import { login, reset } from '../features/auth/authSlice'
+import Spinner from '../components/Spinner'
 
 const LoginPage = () => {
   const [formData, setFormData] = useState({
@@ -9,19 +13,40 @@ const LoginPage = () => {
   })
   const { email, password } = formData
 
+  const navigate = useNavigate()
+  const dispatch = useDispatch()
+
+  const { user, isLoading, isError, isSuccess, message } = useSelector(
+    (state) => state.auth
+  )
+
+  useEffect(() => {
+    if (isError) {
+      toast.error(message)
+    }
+    if (isSuccess || user) {
+      navigate('/')
+    }
+    dispatch(reset())
+  }, [user, isError, isSuccess, message, navigate, dispatch])
+
   const OnChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
   }
 
   const onSubmit = (e) => {
     e.preventDefault()
-    if (!email || !password) {
-      toast.error("Email ve şifre gerekli")
-    } else {
-      toast.success("Giriş başarılı!")
+      const userData = {
+      email,
+      password,
     }
+
+    dispatch(login(userData))
   }
 
+  if (isLoading) {
+    return <Spinner />
+  }
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 to-cyan-100 px-4">
       <div className="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md border border-blue-100">
@@ -36,7 +61,7 @@ const LoginPage = () => {
             id="email"
             name="email"
             placeholder="Email"
-            value={formData.email}
+            value={email}
             onChange={OnChange}
             autoComplete="off"
           />
@@ -46,7 +71,7 @@ const LoginPage = () => {
             id="password"
             name="password"
             placeholder="Şifre"
-            value={formData.password}
+            value={password}
             onChange={OnChange}
             autoComplete="off"
           />
